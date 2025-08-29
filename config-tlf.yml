@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-tlgf
+data:
+  telegraf.conf: |
+    [agent]
+      debug=true
+      quiet = false
+      interval = "3s"
+      #timeout = "20s"
+      flush_interval = "10s"
+      omit_hostname = true
+
+    [[inputs.execd]]
+        command = ["/app/main"]
+        name_override = "cert_info"
+        
+        data_format = "json_v2"
+
+        [[inputs.execd.json_v2]]
+            measurement_name = "cert_info"
+
+        [[inputs.execd.json_v2.field]]
+            path = "subject"
+            type = "string"
+        
+        [[inputs.execd.json_v2.field]]
+            path = "after"
+            type = "int"
+        
+
+    [[outputs.prometheus_client]]
+        listen = ":9094"
+        path = "/metrics"
+        string_as_label = true
+        #expiration_interval = "60s"
+        export_timestamp = true
+        metric_version = 2
+        collectors_exclude = ["gocollector", "process"]

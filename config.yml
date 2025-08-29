@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cert-check-cm
+data:
+  config.cfg: |-
+    google.com
+    ya.ru
+    pikabu.ru
+    habr.ru
+

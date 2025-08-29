@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cert-check
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cert-check
+  template:
+    metadata:
+      labels:
+        app: cert-check
+      annotations:
+        prometheus.io/port: "9094"
+    spec:
+      containers:
+      - name: cert-check
+        image: quay.io/zwergaxt/check-cert:1.6
+        resources:
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        securityContext:
+          privileged: true
+          runAsUser: 0
+        volumeMounts:
+          - mountPath: /app/config/
+            name: config
+          - mountPath: /etc/telegraf/
+            name: config-tlgf
+        ports:
+        - containerPort: 9094
+      volumes:
+        - name: config
+          configMap:
+            name: cert-check-cm
+        - name: config-tlgf
+          configMap:
+            name: config-tlgf
